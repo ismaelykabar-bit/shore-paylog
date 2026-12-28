@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "shorepaylog",
+  "version": "1.0.0",
+  "name": "Shore Pay Log",
+  "description": "A box showing who paid you and who you paid on ShoreSMP.",
+  "environment": "client",
+  "entrypoints": { "client": ["net.paylog.PayLog"] },
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "fabric-api": "*" }
+}
