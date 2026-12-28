@@ -25,17 +25,20 @@ public class PayLog implements ClientModInitializer {
     // Names may start with "." (Bedrock players). Amounts look like $1,500 or 2.5M.
     private static final String NAME = "(?<name>\\.?[A-Za-z0-9_]{2,16})";
     private static final String AMT = "(?<amt>\\$?\\d[\\d,]*(?:\\.\\d+)?[kKmMbB]?)";
-    private static final String RANK = "(?:\\[[^\\]]{1,20}\\] )?";
+    // Skips rank tags and head icons in front of a name.
+    private static final String SKIP = "(?:\\[[^\\]]{0,60}\\]|[^A-Za-z0-9_.\\[])*";
+    // Takes the last word of the message as the name, whatever icon comes before it.
+    private static final String LAST = "(?:.{0,60}?[^A-Za-z0-9_.])??" + NAME + "[!.]?\\s*$";
 
     private static final Pattern[] IN = {
-        p(RANK + NAME + " (?:has )?(?:paid|payed|sent) you " + AMT),
-        p("You (?:have )?(?:received|recieved) " + AMT + " from " + RANK + NAME),
-        p(AMT + " (?:has been )?received from " + RANK + NAME)
+        p(SKIP + NAME + " (?:has )?(?:paid|payed|sent) you " + AMT),
+        p("You (?:have )?(?:received|recieved) " + AMT + " from " + LAST),
+        p(AMT + " (?:has been )?received from " + LAST)
     };
     private static final Pattern[] OUT = {
-        p("You (?:have )?(?:paid|payed|sent) " + RANK + NAME + " " + AMT),
-        p("You (?:have )?(?:paid|payed|sent) " + AMT + " to " + RANK + NAME),
-        p(AMT + " (?:has been )?sent to " + RANK + NAME)
+        p("You (?:have )?(?:paid|payed|sent) " + AMT + " to " + LAST),
+        p("You (?:have )?(?:paid|payed|sent) " + SKIP + NAME + " " + AMT),
+        p(AMT + " (?:has been )?sent to " + LAST)
     };
 
     // Anchored to the start, so another player typing this in chat is not counted.
